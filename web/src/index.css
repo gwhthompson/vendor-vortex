@@ -591,10 +591,6 @@ input[type="range"]::-moz-range-track {
   transition: background 0.3s ease;
 }
 
-.step-indicator__step--completed + .step-indicator__connector {
-  background: var(--accent-3);
-}
-
 .step-indicator__connector--completed {
   background: var(--accent-3);
 }

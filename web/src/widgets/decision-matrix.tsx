@@ -312,6 +312,7 @@ const StepBattle = memo(function StepBattle({
               min={0}
               max={100}
               value={weights[c.name] ?? 50}
+              aria-label={`${c.name} weight`}
               onChange={(e) => onWeightChange(c.name, Number(e.target.value))}
               onMouseUp={onWeightCommit}
               onTouchEnd={onWeightCommit}
@@ -611,7 +612,7 @@ function DecisionMatrix() {
   const handleWeightCommit = useCallback(() => {
     const safeState = state ?? DEFAULT_STATE;
     setState({ ...safeState, weights: weightsRef.current });
-    const currentLeader = localRankings[0]?.name;
+    const currentLeader = rankingsRef.current[0]?.name;
     const seq = ++recomputeSeqRef.current;
     recomputeCallRef.current(
       {
@@ -641,7 +642,7 @@ function DecisionMatrix() {
         },
       },
     );
-  }, [decision, options, criteria, localRankings, state, setState]);
+  }, [decision, options, criteria, state, setState]);
 
   const handleAskMore = useCallback(() => {
     const optionNames = options.map((o) => o.name).join(", ");

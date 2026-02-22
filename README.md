@@ -1,5 +1,7 @@
 # Vendor Vortex — Top Trumps Decision Arena
 
+**Built for the [Super MCP World Hackathon](https://supermcpworld.com) — Feb 20-22, 2026.**
+
 **What if technology decisions were a card game?** Vendor Vortex transforms Claude's vendor comparisons into an interactive fighting-game-style card battle arena. Instead of reading walls of comparison text, users watch scored cards deal in with streaming animations, drag sliders to reweight what matters, and see rankings shift in real-time with battle narration — all inside a single MCP widget.
 
 ## Demo
@@ -94,7 +96,7 @@ Fighting game character select meets MTG Arena meets cyberpunk HUD. Bold, intent
 
 ```bash
 bun run deploy       # Alpic deploy
-bun run share        # Expose tunnel (*.gwht.uk)
+bun run share        # Expose tunnel (vortex.unfetter.co)
 ```
 
 Connect in Claude Desktop: Settings > Connectors > Add Custom Connector > `{alpicUrl}/mcp`
