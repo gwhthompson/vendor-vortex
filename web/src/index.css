@@ -1,0 +1,1015 @@
+/* ============================================================
+   Vendor Vortex — "Neon Colosseum" Design System
+   Fighting game character select + MTG Arena + cyberpunk HUD
+   ============================================================ */
+
+/* 1. Google Fonts Import */
+@import url("https://fonts.googleapis.com/css2?family=Rajdhani:wght@300;400;500;600;700&family=Exo+2:wght@300;400;500;600;700;800&display=swap");
+
+/* 2. CSS Custom Properties — Light Mode (default) */
+:root {
+  --arena-bg: #f5f0e8;
+  --arena-surface: #ffffff;
+  --arena-border: #e2ddd4;
+
+  --text-primary: #1a1814;
+  --text-secondary: #5c564c;
+  --text-muted: #726960;
+
+  --accent-1: #2563eb;
+  --accent-2: #7c3aed;
+  --accent-3: #059669;
+  --accent-4: #d97706;
+  --accent-5: #dc2626;
+  --accent-6: #0891b2;
+
+  --rarity-common: #6b7280;
+  --rarity-rare: #2563eb;
+  --rarity-epic: #7c3aed;
+  --rarity-legendary: #d97706;
+
+  --winner-glow: #fbbf24;
+  --winner-border: #f59e0b;
+  --ko-tint: #ef4444;
+
+  --btn-primary-bg: #2563eb;
+  --btn-primary-text: #ffffff;
+  --btn-secondary-bg: #f3f0eb;
+  --btn-secondary-text: #1a1814;
+
+  --slider-track: #e2ddd4;
+  --slider-thumb: #2563eb;
+
+  --font-display: "Rajdhani", "Saira", system-ui, sans-serif;
+  --font-body: "Exo 2", system-ui, sans-serif;
+}
+
+/* Dark Mode Overrides */
+.dark {
+  --arena-bg: #0f0e0c;
+  --arena-surface: #1c1a16;
+  --arena-border: #2e2a24;
+
+  --text-primary: #f5f0e8;
+  --text-secondary: #a89e90;
+  --text-muted: #8a7f72;
+
+  --accent-1: #3b82f6;
+  --accent-2: #8b5cf6;
+  --accent-3: #10b981;
+  --accent-4: #f59e0b;
+  --accent-5: #ef4444;
+  --accent-6: #06b6d4;
+
+  --rarity-common: #9ca3af;
+  --rarity-rare: #3b82f6;
+  --rarity-epic: #8b5cf6;
+  --rarity-legendary: #f59e0b;
+
+  --winner-glow: #fbbf24;
+  --winner-border: #f59e0b;
+
+  --btn-primary-bg: #3b82f6;
+  --btn-secondary-bg: #2e2a24;
+  --btn-secondary-text: #f5f0e8;
+
+  --slider-track: #2e2a24;
+  --slider-thumb: #3b82f6;
+}
+
+/* 3. Base Styles */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  background: var(--arena-bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* 4. Layout — Arena */
+.arena {
+  padding: 1.5rem;
+  min-height: 400px;
+  background: var(--arena-bg);
+  font-family: var(--font-body);
+  color: var(--text-primary);
+  position: relative;
+  animation: arenaFadeIn 0.6s ease-out;
+}
+
+/* Light mode — dot grid texture */
+.arena::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle,
+    var(--arena-border) 1px,
+    transparent 1px
+  );
+  background-size: 24px 24px;
+  opacity: 0.4;
+  pointer-events: none;
+}
+
+/* Dark mode — scan lines texture */
+.dark .arena::before {
+  background-image: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255, 255, 255, 0.02) 2px,
+    rgba(255, 255, 255, 0.02) 4px
+  );
+  background-size: 100% 4px;
+  opacity: 0.6;
+}
+
+/* Fullscreen — corner vignette */
+.arena--fullscreen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse at center,
+    transparent 60%,
+    rgba(0, 0, 0, 0.15) 100%
+  );
+  pointer-events: none;
+}
+
+/* Arena Typography */
+.arena-title {
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-primary);
+  line-height: 1.2;
+}
+
+.arena-subtitle {
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+  margin-top: 0.25rem;
+}
+
+/* Card Grid */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+
+@media (min-width: 768px) {
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  }
+}
+
+/* 5. Card Styles */
+.card {
+  background: var(--arena-surface);
+  border: 1px solid var(--arena-border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  position: relative;
+  overflow: visible;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease;
+  animation: dealCard 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+.card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+/* Top gradient shimmer bar */
+.card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    var(--accent-1),
+    var(--accent-2),
+    var(--accent-3)
+  );
+  opacity: 0.6;
+}
+
+.card-name {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: var(--text-primary);
+  line-height: 1.2;
+  margin-top: 0.25rem;
+}
+
+.card-tagline {
+  font-family: var(--font-body);
+  font-size: 0.85rem;
+  font-style: italic;
+  color: var(--text-secondary);
+  margin-top: 0.25rem;
+}
+
+.card-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-top: 0.75rem;
+}
+
+/* Winner card */
+.card--winner {
+  border-color: var(--winner-border);
+  box-shadow:
+    0 0 20px rgba(251, 191, 36, 0.3),
+    0 0 40px rgba(251, 191, 36, 0.15),
+    0 0 60px rgba(251, 191, 36, 0.05);
+  transform: scale(1.03);
+}
+
+.card--winner:hover {
+  transform: scale(1.05);
+}
+
+.card--winner::after {
+  content: "\01F451";
+  position: absolute;
+  top: -8px;
+  right: 12px;
+  font-size: 1.5rem;
+  animation: crownPulse 2s infinite;
+}
+
+/* KO card */
+.card--ko {
+  filter: grayscale(0.7);
+  opacity: 0.6;
+  transform: rotate(-2deg) scale(0.97);
+}
+
+.card--ko:hover {
+  transform: rotate(-2deg) scale(0.99);
+}
+
+.card--ko::after {
+  content: "KO";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--font-display);
+  font-size: 2.5rem;
+  font-weight: 700;
+  color: var(--ko-tint);
+  opacity: 0.7;
+  animation: koStamp 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Skeleton card */
+.card--skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--arena-surface) 25%,
+    var(--arena-border) 50%,
+    var(--arena-surface) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.8s infinite;
+  border-color: transparent;
+}
+
+.card--skeleton::before {
+  display: none;
+}
+
+/* New card entrance */
+.card--new {
+  animation:
+    dealCard 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards,
+    slideInGlow 1.2s ease-out;
+}
+
+/* Rarity borders */
+.card--common {
+  border-color: var(--rarity-common);
+}
+
+.card--rare {
+  border-color: var(--rarity-rare);
+  box-shadow: 0 0 8px rgba(37, 99, 235, 0.2);
+}
+
+.card--epic {
+  border-color: var(--rarity-epic);
+  box-shadow: 0 0 12px rgba(124, 58, 237, 0.25);
+}
+
+.card--legendary {
+  border-color: var(--rarity-legendary);
+  box-shadow: 0 0 16px rgba(217, 119, 6, 0.3);
+  will-change: box-shadow;
+  animation:
+    dealCard 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) backwards,
+    legendaryPulse 3s infinite;
+}
+
+/* 6. Stagger Animation Classes */
+.animate-stagger-1 {
+  animation-delay: 0.05s;
+}
+.animate-stagger-2 {
+  animation-delay: 0.1s;
+}
+.animate-stagger-3 {
+  animation-delay: 0.15s;
+}
+.animate-stagger-4 {
+  animation-delay: 0.2s;
+}
+.animate-stagger-5 {
+  animation-delay: 0.25s;
+}
+.animate-stagger-6 {
+  animation-delay: 0.3s;
+}
+.animate-stagger-7 {
+  animation-delay: 0.35s;
+}
+.animate-stagger-8 {
+  animation-delay: 0.4s;
+}
+
+/* 7. Stat Bar + Stat Row */
+.stat-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.375rem;
+}
+
+.stat-row__label {
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  min-width: 80px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.stat-row__value {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  min-width: 1.75rem;
+  text-align: right;
+  color: var(--text-primary);
+}
+
+.stat-bar {
+  flex: 1;
+  height: 8px;
+  background: var(--slider-track);
+  border-radius: 4px;
+  overflow: hidden;
+  position: relative;
+}
+
+.stat-bar__fill {
+  height: 100%;
+  width: var(--bar-width, 0%);
+  border-radius: 4px;
+  animation: fillBar 0.8s ease-out forwards;
+  position: relative;
+}
+
+.stat-bar__fill::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.3),
+    transparent
+  );
+}
+
+/* Criterion color variants */
+.stat-bar__fill--c1 {
+  background: var(--accent-1);
+}
+.stat-bar__fill--c2 {
+  background: var(--accent-2);
+}
+.stat-bar__fill--c3 {
+  background: var(--accent-3);
+}
+.stat-bar__fill--c4 {
+  background: var(--accent-4);
+}
+.stat-bar__fill--c5 {
+  background: var(--accent-5);
+}
+.stat-bar__fill--c6 {
+  background: var(--accent-6);
+}
+
+/* 8. Slider Panel */
+.slider-panel {
+  margin: 1.5rem 0;
+}
+
+.slider-panel__title {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 1rem;
+  color: var(--text-primary);
+}
+
+.slider-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+.slider-row__label {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  min-width: 120px;
+  color: var(--text-secondary);
+}
+
+.slider-row__value {
+  font-family: var(--font-display);
+  font-weight: 600;
+  min-width: 2.5rem;
+  text-align: right;
+  color: var(--text-primary);
+}
+
+/* Range input styling */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--slider-track);
+  border-radius: 3px;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: var(--slider-thumb);
+  border-radius: 50%;
+  border: none;
+  cursor: grab;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:active {
+  transform: scale(1.2);
+  cursor: grabbing;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: var(--slider-thumb);
+  border-radius: 50%;
+  border: none;
+  cursor: grab;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  transition: transform 0.15s ease;
+}
+
+input[type="range"]::-moz-range-thumb:active {
+  transform: scale(1.2);
+  cursor: grabbing;
+}
+
+input[type="range"]::-moz-range-track {
+  height: 6px;
+  background: var(--slider-track);
+  border-radius: 3px;
+  border: none;
+}
+
+/* 9. Step Indicator */
+.step-indicator {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+
+.step-indicator__step {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  transition: color 0.3s ease;
+}
+
+.step-indicator__step--active {
+  color: var(--text-primary);
+  font-weight: 600;
+}
+
+.step-indicator__step--completed {
+  color: var(--accent-3);
+}
+
+.step-indicator__number {
+  width: 1.5rem;
+  height: 1.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 600;
+  background: var(--arena-border);
+  color: var(--text-muted);
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
+}
+
+.step-indicator__step--active .step-indicator__number {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+  animation: stepPulse 2s infinite;
+}
+
+.step-indicator__step--completed .step-indicator__number {
+  background: var(--accent-3);
+  color: white;
+}
+
+.step-indicator__connector {
+  width: 2rem;
+  height: 2px;
+  background: var(--arena-border);
+  transition: background 0.3s ease;
+}
+
+.step-indicator__step--completed + .step-indicator__connector {
+  background: var(--accent-3);
+}
+
+.step-indicator__connector--completed {
+  background: var(--accent-3);
+}
+
+/* 10. Buttons */
+.btn {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 0.875rem;
+  padding: 0.625rem 1.25rem;
+  border-radius: 8px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  line-height: 1;
+}
+
+.btn--primary {
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
+}
+
+.btn--primary:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.btn--secondary {
+  background: var(--btn-secondary-bg);
+  color: var(--btn-secondary-text);
+  border: 1px solid var(--arena-border);
+}
+
+.btn--secondary:hover {
+  background: var(--arena-border);
+}
+
+.btn--ghost {
+  background: transparent;
+  color: var(--text-secondary);
+}
+
+.btn--ghost:hover {
+  color: var(--text-primary);
+  background: var(--btn-secondary-bg);
+}
+
+.btn--danger {
+  background: var(--ko-tint);
+  color: white;
+}
+
+.btn--danger:hover {
+  filter: brightness(1.1);
+  transform: translateY(-1px);
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  filter: none;
+}
+
+/* Card Header (rank + name + score in battle cards) */
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+/* 11. Score Display + Rank Badge */
+.score-display {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+.score-display--sm {
+  font-size: 1.25rem;
+}
+
+.score-display--animated {
+  animation: scoreReveal 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.rank {
+  width: 2rem;
+  height: 2rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: white;
+  flex-shrink: 0;
+}
+
+.rank--1 {
+  background: linear-gradient(135deg, #f59e0b, #d97706);
+  box-shadow: 0 0 8px rgba(245, 158, 11, 0.4);
+}
+
+.rank--2 {
+  background: linear-gradient(135deg, #9ca3af, #6b7280);
+}
+
+.rank--3 {
+  background: linear-gradient(135deg, #b45309, #92400e);
+}
+
+.rank--other {
+  background: var(--arena-border);
+  color: var(--text-muted);
+}
+
+/* 12. Badge (type tags) */
+.badge {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.2rem 0.5rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  background: var(--btn-secondary-bg);
+  color: var(--text-secondary);
+}
+
+.badge--sql {
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--accent-1);
+}
+
+.badge--nosql {
+  background: rgba(124, 58, 237, 0.1);
+  color: var(--accent-2);
+}
+
+.badge--oss {
+  background: rgba(5, 150, 105, 0.1);
+  color: var(--accent-3);
+}
+
+.badge--cloud {
+  background: rgba(8, 145, 178, 0.1);
+  color: var(--accent-6);
+}
+
+.badge--acid {
+  background: rgba(217, 119, 6, 0.1);
+  color: var(--accent-4);
+}
+
+/* 13. Commentary Box */
+.commentary {
+  font-family: var(--font-body);
+  font-style: italic;
+  color: var(--text-secondary);
+  padding: 1rem;
+  margin: 1rem 0;
+  border-left: 3px solid var(--accent-1);
+  background: var(--btn-secondary-bg);
+  border-radius: 0 8px 8px 0;
+  line-height: 1.5;
+}
+
+/* 14. Export Document Preview */
+.export-preview {
+  background: var(--arena-surface);
+  border: 1px solid var(--arena-border);
+  border-radius: 8px;
+  padding: 1.5rem;
+  font-family: var(--font-body);
+  font-size: 0.9rem;
+  line-height: 1.6;
+  max-height: 400px;
+  overflow-y: auto;
+  color: var(--text-primary);
+}
+
+.export-preview h1,
+.export-preview h2,
+.export-preview h3 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  margin-top: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.export-preview h1 {
+  font-size: 1.3rem;
+}
+
+.export-preview h2 {
+  font-size: 1.1rem;
+}
+
+.export-preview h3 {
+  font-size: 0.95rem;
+}
+
+/* 15. Keyframe Animations */
+@keyframes dealCard {
+  from {
+    opacity: 0;
+    transform: translateY(40px) scale(0.9) rotateX(8deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1) rotateX(0);
+  }
+}
+
+@keyframes crownPulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes slideInGlow {
+  from {
+    box-shadow:
+      0 0 20px rgba(37, 99, 235, 0.5),
+      0 0 40px rgba(124, 58, 237, 0.3),
+      0 0 60px rgba(5, 150, 105, 0.2);
+  }
+  to {
+    box-shadow: none;
+  }
+}
+
+@keyframes shimmer {
+  from {
+    background-position: -200% 0;
+  }
+  to {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes legendaryPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 16px rgba(217, 119, 6, 0.3);
+  }
+  50% {
+    box-shadow:
+      0 0 24px rgba(217, 119, 6, 0.5),
+      0 0 48px rgba(217, 119, 6, 0.2);
+  }
+}
+
+@keyframes fillBar {
+  from {
+    width: 0;
+  }
+  to {
+    width: var(--bar-width, 0%);
+  }
+}
+
+@keyframes scoreReveal {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  70% {
+    transform: scale(1.15);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes koStamp {
+  0% {
+    transform: translate(-50%, -50%) scale(3);
+    opacity: 0;
+  }
+  60% {
+    transform: translate(-50%, -50%) scale(0.95);
+    opacity: 0.8;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.7;
+  }
+}
+
+@keyframes stepPulse {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(37, 99, 235, 0.3);
+  }
+  50% {
+    box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.1);
+  }
+}
+
+@keyframes arenaFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 16. Utility Classes */
+.flex {
+  display: flex;
+}
+.flex-col {
+  flex-direction: column;
+}
+.items-center {
+  align-items: center;
+}
+.justify-between {
+  justify-content: space-between;
+}
+.justify-center {
+  justify-content: center;
+}
+.gap-1 {
+  gap: 0.25rem;
+}
+.gap-2 {
+  gap: 0.5rem;
+}
+.gap-3 {
+  gap: 0.75rem;
+}
+.gap-4 {
+  gap: 1rem;
+}
+.mt-2 {
+  margin-top: 0.5rem;
+}
+.mt-4 {
+  margin-top: 1rem;
+}
+.mb-2 {
+  margin-bottom: 0.5rem;
+}
+.mb-4 {
+  margin-bottom: 1rem;
+}
+.text-center {
+  text-align: center;
+}
+.w-full {
+  width: 100%;
+}
+.flex-1 {
+  flex: 1;
+}
+.flex-wrap {
+  flex-wrap: wrap;
+}
+.relative {
+  position: relative;
+}
+.overflow-hidden {
+  overflow: hidden;
+}
+.truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 17. Scrollbar Styling (dark mode) */
+.dark ::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+.dark ::-webkit-scrollbar-track {
+  background: var(--arena-bg);
+}
+
+.dark ::-webkit-scrollbar-thumb {
+  background: var(--arena-border);
+  border-radius: 3px;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* 18. Focus Ring */
+:focus-visible {
+  outline: 2px solid var(--accent-1);
+  outline-offset: 2px;
+}
+
+/* 19. Selection */
+::selection {
+  background: rgba(37, 99, 235, 0.2);
+  color: var(--text-primary);
+}

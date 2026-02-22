@@ -1,0 +1,40 @@
+{
+  "permissions": {
+    "allow": [
+      "Edit",
+      "Bash",
+      "WebFetch",
+      "WebSearch",
+      "Task",
+      "mcp__context7",
+      "mcp__plugin_playwright_playwright"
+    ],
+    "deny": ["Bash(sudo *)", "Bash(ssh *)", "Bash(docker *)"]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.file_path' | grep -qE '(server/src/index\\.ts|bun\\.lock)$' && echo 'BLOCKED: Do not edit scaffold file server/src/index.ts or lock files' && exit 1; exit 0",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "FILE=$(jq -r '.tool_input.file_path') && echo $FILE | grep -qE '\\.(ts|tsx|js|jsx|json|css)$' && bunx biome check --write $FILE 2>/dev/null; exit 0",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
